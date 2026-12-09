@@ -9,7 +9,9 @@ A recreation of The Weather Channel's **Weatherscan**, built with HTML, CSS, and
 **[Watch the live demo](https://v2.weatherscan.net)** · **[Get help on Discord](https://discord.gg/hV2w5sZQxz)** · **[Read the changelog](changelog.txt)**
 
 > [!NOTE]
-> This is **fdezwonders' personal fork** of [Mist Weather Media's Weatherscan v2](https://github.com/MistWeatherMedia/weatherscan-v2). It includes a customized Corpus Christi configuration, provider branding, and a continuous traffic incident tour. The live demo above is maintained by upstream. This guide is based on [upstream README PR #34](https://github.com/MistWeatherMedia/weatherscan-v2/pull/34), with adjustments for this fork.
+> This is **my personal fork of Weatherscan v2**. I use it for my Corpus Christi setup and for experimenting. I may add, change, or remove things whenever I feel like it, with little review or advance notice.
+>
+> Mist Weather Media maintains the original project and the live demo linked above. [Visit the upstream Weatherscan v2 repository](https://github.com/MistWeatherMedia/weatherscan-v2).
 
 ## Contents
 
