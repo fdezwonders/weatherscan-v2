@@ -2239,11 +2239,12 @@ function incidentType(type) {
 	return type == "construction" ? "Construction, " : "Incident, "
 }
 function parseStreetName(text) {
-	const separator = text.indexOf(" - ");
-	if (separator <= 0) return false;
-	return text.slice(0, separator).replace(/^(At|Between)\s+/, "")
-		.replaceAll("northbound ", "NB ").replaceAll("southbound ", "SB ")
-		.replaceAll("westbound ", "WB ").replaceAll("eastbound ", "EB ").trim();
+	if (text.includes("-")) {
+		var splitText = text.replace("At ", "").replace("Between ", "").replaceAll("northbound ", "NB").replaceAll("southbound ", "SB").replaceAll("westbound ", "WB").replaceAll("eastbound ", "EB").split(" - ")//.split(/ - |\//)
+		return splitText[0]
+	} else {
+		return false
+	}
 }
 function incidentImpact(impact) {
 	switch (impact) {
