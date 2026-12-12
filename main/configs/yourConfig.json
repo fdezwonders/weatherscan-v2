@@ -32,7 +32,7 @@
           "order":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33],
           "cantoreNarrations": false
       },
-      "packageSettings": ["forecast","minicoreone","minicoretwo", "radar","beach","minicoreone","traffic","travel","garden","minicoreone","beach","health","minicoretwo","golf","minicoreone"],
+      "packageSettings": ["forecast","minicoreone","minicoretwo","traffic","radar","beach","minicoreone","travel","garden","minicoreone","beach","health","minicoretwo","golf","minicoreone"],
       "severePackageSettings": ["severe2"],
       "severePackageName": "SEVERE WEATHER UPDATE",
       "LBar": {
