@@ -325,6 +325,14 @@ img#mist-logo {
     display: none;
     transform-origin: bottom right;
 }
+/* Corpus Christi's white Grande wordmark sits just below the radar. */
+.provider[src$="/grande-communications.svg"] {
+    height: 94px;
+    right: 1146px;
+    bottom: 82px;
+    scale: 1;
+    filter: brightness(0) invert(1) drop-shadow(2px 3px 2px rgb(0 27 62 / 55%));
+}
 .adArea {
     position: absolute;
     bottom: 80px;
@@ -3091,6 +3099,10 @@ position: absolute;
     padding-right: 7px;
     text-shadow: none !important;
 }
+.traffic-report .incident {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
 .traffic-report .incident.top {
     position: absolute;
     top: 0px;
@@ -3167,6 +3179,8 @@ position: absolute;
     font-size: 39.5px;
 }
 .traffic-flow {
+  --speed-left: 744px;
+  --speed-width: 274px;
   position: absolute;
   top: 247px;
   left: 162px;
@@ -3175,134 +3189,117 @@ position: absolute;
 }
 .traffic-flow .trafficcredit {
     position: absolute;
-    left: 134px;
-    top: 3px;
+    left: 137px;
+    top: 9px;
     font-size: 40px;
     font-family: 'Frutiger Bold Cn';
-    /* font-weight: bold; */
     letter-spacing: 1.2px;
 }
 .traffic-flow .trafficheader {
     position: absolute;
-    left: 813px;
-    top: 5px;
+    left: var(--speed-left);
+    width: var(--speed-width);
+    text-align: center;
+    top: 11px;
     font-size: 35px;
     font-family: 'Frutiger Bold Cn';
 }
 .traffic-flow .timeheader {
     position: absolute;
-    left: 1089px;
-    top: 5px;
+    left: 1094px;
+    top: 11px;
     font-size: 35px;
     font-family: 'Frutiger Bold Cn';
 }
-.traffic-flow .panel.one {
-  top: 49px;
-  background-position-y: -49px !important;
-  height: 181px;
+.traffic-flow .panel {
+    height: 181px;
+    top: var(--row-top);
+    background-position-y: calc(-1 * var(--row-top)) !important;
 }
-.traffic-flow .lbpanel.one {
-  background-position-y: -49px !important;
-  height: 181px;
-  width: 240px;
-  background: url("images/assets/middle_lightblue.png") 0% 0% / 1458px,  0% 0% / 614px;
+/* The shields follow the curved left edge of the broadcast panel. */
+.traffic-flow .panel.one {
+    --row-top: 49px;
+    --shield-left: 56px;
 }
 .traffic-flow .panel.two {
-  top: 240px;
-  background-position-y: -240px !important;
-  height: 181px;
-}
-.traffic-flow .lbpanel.two {
-  background-position-y: -240px !important;
-  height: 181px;
-  width: 240px;
-  background: url("images/assets/middle_lightblue.png") 0% 0% / 1458px,  0% 0% / 614px;
+    --row-top: 240px;
+    --shield-left: 16px;
 }
 .traffic-flow .panel.three {
-  top: 431px;
-  background-position-y: -431px !important;
-  height: 181px;
+    --row-top: 431px;
+    --shield-left: 39px;
 }
-.traffic-flow .lbpanel.three {
-  background-position-y: -431px !important;
-  height: 181px;
-  width: 240px;
-  background: url("images/assets/middle_lightblue.png") 0% 0% / 1458px,  0% 0% / 614px;
+.traffic-flow .lbpanel {
+    height: 100%;
+    width: 240px;
+    background: url("images/assets/middle_lightblue.png") 0 calc(-1 * var(--row-top)) / 1458px 614px no-repeat;
+    opacity: 0.52;
 }
 .traffic-flow .description {
     position: absolute;
-    font-size: 47px;
-    width: 420px;
+    font-size: 45px;
+    width: 464px;
     line-height: 111%;
-    left: 260px;
+    left: 262px;
     top: 18px;
     font-family: 'Frutiger';
     font-weight: bold;
 }
-.traffic-flow .noIncidents {
-    position: absolute;
-    font-size: 47px;
-    line-height: 64px;
-    font-family: 'Frutiger Bold Cn';
-    left: 740px;
-    top: 6px;
-    width: 278px;
-    height: 165px;
-    text-align: center;
-}
 .traffic-flow .routeicon {
     position: absolute;
-    height: 188px;
-    width: 204px;
-    left: 46px;
-    top: -7px;
-    background-repeat: no-repeat;
-    background-size: 100%;
+    height: 180px;
+    width: 190px;
+    left: var(--shield-left);
+    top: 3px;
+    background: center / contain no-repeat;
+    font: 68px/192px 'Interstate Black Cn';
+    color: white;
+    text-align: center;
+    text-shadow: none;
 }
-.traffic-flow .routeicon.middlesign {
-    left: 13px;
+.traffic-flow .routeicon.light-shield {
+    color: black;
+    font-size: 68px;
+    line-height: 195px;
 }
-.traffic-flow .routeicon.bottomsign {
-    left: 41px;
+.traffic-flow .trafficflow,
+.traffic-flow .trafficflowcover,
+.traffic-flow .mph {
+    position: absolute;
+    left: var(--speed-left);
+    width: var(--speed-width);
+    text-align: center;
+    text-shadow: none !important;
+}
+.traffic-flow .trafficflow,
+.traffic-flow .trafficflowcover {
+    top: 20px;
+    height: 159px;
 }
 .traffic-flow .trafficflow {
-    position: absolute;
-    left: 740px;
-    top: 16px;
-    width: 278px;
-    height: 165px;
-    padding-top: 0px;
-    text-align: center;
+    box-sizing: border-box;
+    padding-top: 12px;
     font-size: 100px;
     font-family: 'Frutiger Black';
     color: #141414;
-    text-shadow: none !important;
     background-image: url(images/assets/trafficblockbig.png);
     background-size: 100% 100%;
 }
 .traffic-flow .trafficflowcover {
-    position: absolute;
-    left: 740px;
-    top: 16px;
-    width: 278px;
-    height: 165px;
     background-color: #dfcd26;
     mix-blend-mode: multiply;
 }
 .traffic-flow .mph {
-    position: absolute;
     font-family: 'Interstate';
     font-weight: bold;
     font-size: 40px;
     color: #141414;
-    left: 833px;
-    top: 105px;
-    text-shadow: none !important;
+    top: 107px;
 }
 .traffic-flow .triptime {
     position: absolute;
     right: 290px;
-    top: 49px;
+    top: 57px;
     text-align: right;
     letter-spacing: 4px;
     font-size: 87px;

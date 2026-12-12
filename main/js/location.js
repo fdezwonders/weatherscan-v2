@@ -458,10 +458,12 @@ async function getGardenLoc(lat, lon, name) {
 }
 
 function setTrafficLocation() {
-    if (systemSettings.traffic?.autoFind !== true) return;
-    systemSettings.traffic.locationName = systemSettings.mainCity.locationName;
-    systemSettings.traffic.lat = systemSettings.mainCity.lat;
-    systemSettings.traffic.lon = systemSettings.mainCity.lon;
+    const { traffic, mainCity } = systemSettings;
+    if (!traffic?.autoFind) return;
+    const center = traffic.cityView?.locationName === mainCity.locationName ? traffic.cityView : mainCity;
+    traffic.locationName = mainCity.locationName;
+    traffic.lat = center.lat;
+    traffic.lon = center.lon;
 }
 
 var mainquery = ""

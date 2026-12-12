@@ -179,6 +179,7 @@ var systemSettings = {
   },
   traffic: {
     autoFind: true,
+    incidentRadiusMeters: 15000,
     locationName: "",
     lat: "",
     lon: "",
@@ -576,7 +577,7 @@ var slideDurations = {
   "dayPart":1500,
   "almanac":1000,
   "trafficIntro":1000,
-  "trafficOverview":1000,//* pages
+  "trafficOverview":1000,
   "trafficReport":1000,//* pages
   "trafficFlow":1000,//* pages
   "travelIntro":1000,

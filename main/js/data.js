@@ -1137,82 +1137,25 @@ function getSpanishData() {
   getExtended()
 }
 async function getTrafficData() {
-  async function getTrafficReport() {
-    try {
-    var trafurl = "https://data.traffic.hereapi.com/v7/incidents?in=circle:" + systemSettings.traffic.lat + "," + systemSettings.traffic.lon + ";r=4000&locationReferencing=tmc&lang=en-US&type=construction,accident&apiKey=" + traf_key
-
-    const data = await $.getJSON(trafurl)
-
-      var spacer = {"LOW IMPACT":"                     ", "MEDIUM IMPACT":"                            ", "HIGH IMPACT":"                      "}
-      weatherData.trafficReport.incidents = []
-      weatherData.trafficReport.noReport = false
-      weatherData.trafficReport.locationName = systemSettings.traffic.locationName
-      var t = 0
-      if (data.results.length > 0) {
-        for (var i = 0; i < data.results.length; i++) {
-          if (t < 6) {
-            var trafficObj = {impact:"", desc:"", title:""}
-            trafficObj.title = incidentType(data.results[i].incidentDetails.type) + parseStreetName(data.results[i].incidentDetails.description.value)
-            trafficObj.impact = incidentImpact(data.results[i].incidentDetails.criticality)
-            trafficObj.desc = spacer[incidentImpact(data.results[i].incidentDetails.criticality)] + data.results[i].incidentDetails.description.value
-            if (parseStreetName(data.results[i].incidentDetails.description.value) != false) {
-              weatherData.trafficReport.incidents.push(trafficObj)
-              t++
-            }
-          } else {break}
-        }
-      } else {
-        weatherData.trafficReport.incidents = []
-        weatherData.trafficReport.noReport = true
-        weatherData.trafficReport.locationName = systemSettings.traffic.locationName
-      }
-    } catch (error) {
-      console.error(error)
-      
-      weatherData.trafficReport.incidents = []
-      weatherData.trafficReport.noReport = true
-      weatherData.trafficReport.locationName = systemSettings.traffic.locationName
-    }
+  const report = weatherData.trafficReport
+  report.locationName = systemSettings.traffic.locationName
+  try {
+    report.incidents = await getTrafficIncidents(systemSettings.traffic, traf_key)
+  } catch (error) {
+    console.error(error)
+    report.incidents = []
   }
-  await getTrafficReport()
+  report.noReport = report.incidents.length === 0
 
-  const routes = systemSettings.traffic.routes.filter(route => route.from.trim() && route.to.trim());
-
-  async function getTrafficFlow(routenum) {
-    var flowObj = {routeIcon:"",from:"",to:"",speed:"",baseSpeed:"",travelTime:"",color:"",mph:""}
-    try {
-    var url = "https://router.hereapi.com/v8/routes?transportMode=car&origin=" + routes[routenum].from + "&destination=" + routes[routenum].to + "&return=summary,travelSummary,polyline&apiKey=" + traf_key
-    
-    const data = await $.getJSON(url)
-
-      weatherData.trafficFlow.locationName = systemSettings.traffic.locationName
-      weatherData.trafficFlow.noReport = false
-      
-      flowObj.from = routes[routenum].fromStreet
-      flowObj.to = routes[routenum].toStreet
-      flowObj.baseSpeed = Math.round(metStoMPH(data.routes[0].sections[0].summary.length/data.routes[0].sections[0].summary.baseDuration))
-      flowObj.mph = Math.round(metStoMPH(data.routes[0].sections[0].summary.length/data.routes[0].sections[0].summary.duration))
-      flowObj.speed = ((flowObj.mph >= flowObj.baseSpeed) ? "CLEAR" : metStoMPH(data.routes[0].sections[0].summary.length/data.routes[0].sections[0].summary.duration))
-      flowObj.travelTime = Math.round(data.routes[0].sections[0].summary.duration/60)
-      flowObj.color = ((flowObj.speed == "CLEAR") ? "GREEN" : (flowObj.speed <= 25) ? "RED" : (flowObj.mph >= 40) ? "GREEN" : "YELLOW")
-      flowObj.routeIcon = "images/roadSigns/" + routes[routenum].routeIcon + ".png"
-    } catch (error) {
-      console.error(error)
-
-      flowObj.from = routes[routenum].fromStreet
-      flowObj.to = routes[routenum].toStreet
-      flowObj.color = "NOREPORT"
-      flowObj.routeIcon = "images/roadSigns/" + routes[routenum].routeIcon + ".png"
-    }
-    weatherData.trafficFlow.routes[routenum] = flowObj
+  const flow = weatherData.trafficFlow
+  flow.locationName = systemSettings.traffic.locationName
+  try {
+    flow.routes = await getTrafficFlow(systemSettings.traffic, traf_key)
+  } catch (error) {
+    console.error(error)
+    flow.routes = []
   }
-
-  weatherData.trafficFlow.locationName = systemSettings.traffic.locationName
-  weatherData.trafficFlow.noReport = true
-  weatherData.trafficFlow.routes = []
-  for (var i = 0; i < routes.length; i++) {
-    await getTrafficFlow(i)
-  }
+  flow.noReport = flow.routes.length === 0
 }
 async function getTravelData() {
   async function getTravelMapData(citynum) {

@@ -9,12 +9,12 @@
       "appearanceSettings": {
           "nationalConfig": false,
           "iconSet": "2010",
-          "providerName": "Genericable",
+          "providerName": "Grande Communications",
           "startupTime": 15000,
           "crawlMode": "both",
           "adMessage": [],
           "providerType": "provider",
-          "providerImage": "genericable",
+          "providerImage": "grande-communications.svg",
           "adImages": [],
           "version": "1.0.0",
           "backgroundImage": "wxscan_default_bg",
@@ -32,7 +32,7 @@
           "order":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33],
           "cantoreNarrations": false
       },
-      "packageSettings": ["forecast","traffic","minicoreone","minicoretwo", "radar","beach","minicoreone","travel","garden","minicoreone","beach","health","minicoretwo","golf","minicoreone"],
+      "packageSettings": ["forecast","minicoreone","minicoretwo", "radar","beach","minicoreone","traffic","travel","garden","minicoreone","beach","health","minicoretwo","golf","minicoreone"],
       "severePackageSettings": ["severe2"],
       "severePackageName": "SEVERE WEATHER UPDATE",
       "LBar": {
@@ -365,6 +365,13 @@
       "traffic": {
           "autoFind": true,
           "packageName": "TRAFFIC",
+          "incidentRadiusMeters": 15000,
+          "cityView": {
+              "locationName": "Corpus Christi",
+              "lat": 27.755,
+              "lon": -97.41,
+              "boundary": "configs/corpus-christi.geojson"
+          },
           "locationName": "",
           "lat": "",
           "lon": "",
@@ -419,50 +426,33 @@
                   }
               ]
           },
-          "zoomOut": 8.6,
-          "zoomIn": 9.4,
+          "zoomOut": 10.25,
+          "zoomIn": 10.85,
+          "routesLocation": "Corpus Christi",
           "routes": [
               {
-                  "from": "",
-                  "fromStreet": "",
-                  "to": "",
-                  "toStreet": "",
-                  "routeIcon": ""
+                  "from": "27.867254,-97.623151",
+                  "fromStreet": "SB, US 77",
+                  "to": "27.799392,-97.467942",
+                  "toStreet": "SH 358",
+                  "routeIcon": "interstateHighwaySignLarge",
+                  "number": "37"
               },
               {
-                  "from": "",
-                  "fromStreet": "",
-                  "to": "",
-                  "toStreet": "",
-                  "routeIcon": ""
+                  "from": "27.799392,-97.467942",
+                  "fromStreet": "EB, I-37",
+                  "to": "27.736179,-97.428697",
+                  "toStreet": "Crosstown Expy",
+                  "routeIcon": "stateHighwaySignLarge",
+                  "number": "358"
               },
               {
-                  "from": "",
-                  "fromStreet": "",
-                  "to": "",
-                  "toStreet": " ",
-                  "routeIcon": ""
-              },
-              {
-                  "from": "",
-                  "fromStreet": "",
-                  "to": "",
-                  "toStreet": "",
-                  "routeIcon": ""
-              },
-              {
-                  "from": "",
-                  "fromStreet": "",
-                  "to": "",
-                  "toStreet": "",
-                  "routeIcon": ""
-              },
-              {
-                  "from": "",
-                  "fromStreet": "",
-                  "to": "",
-                  "toStreet": "",
-                  "routeIcon": ""
+                  "from": "27.736179,-97.428697",
+                  "fromStreet": "EB, Crosstown Expy",
+                  "to": "27.695498,-97.345787",
+                  "toStreet": "Rodd Field Rd",
+                  "routeIcon": "stateHighwaySignLarge",
+                  "number": "358"
               }
           ]
       },

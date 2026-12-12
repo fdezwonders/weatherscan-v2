@@ -1197,88 +1197,62 @@ var slidePrograms = {
     trafficOverview() {
       $('.titletext').text("Traffic Overview")
       $('.headertext').text(systemSettings.traffic.locationName)
-      var trafZoom = ((round < 1) ? systemSettings.traffic.zoomOut : systemSettings.traffic.zoomIn)
-      var cap = slideSettings.order[orderidx].slideLineup[gidx].slides[idx].duration.length-1
-      if (weatherData.trafficMapUnavailable == false) {
-        createTrafficMapIcons(round)
-        if (round == 0) {
-          audioPlayer.playTrafficCond()
-          fadeSlideIn($(".traffic-overview"), 500)
-        } else {
-          fadeSlideIn($(".traffic-overview"), 250)
-        }
-        setTimeout(() =>{
-          if (!trafTransform) {
-          $("#slides").css("scale","none")
-          trafficMap.resize()
-          trafTransform = true
-          $("#slides").css("scale","0.72")
-        }
-          trafficMap.setZoom(trafZoom)
-        }, 1)
-
-         setTimeout(() => {
-          setTimeout(() => {
-            deleteTrafficMapIcons()
-          }, 500);
-           if (round < cap) {
-             fadeSlideOut($(".traffic-overview"), 250, false)
-             setTimeout(() => {
-               round++
-               currentProgram()
-             }, 500);
-           } else {
-             fadeSlideOut($(".traffic-overview"), 500, true)
-           }
-         }, slideSettings.order[orderidx].slideLineup[gidx].slides[idx].duration[round]-500);
-      } else {
+      const duration = slideSettings.order[orderidx].slideLineup[gidx].slides[idx].duration
+      if (weatherData.trafficMapUnavailable) {
         $(".tempunavailable").fadeIn(500)
-        setTimeout(() => {
-          $(".tempunavailable").fadeOut(500)
-          setTimeout(() => {
-            round = 0
-            slideCallBack()
-          }, 500);
-        }, slideSettings.order[orderidx].slideLineup[gidx].slides[idx].duration[round]-500);
+        fadeSlideOut($(".tempunavailable"), 500, true, duration - 500)
+        return
       }
+
+      createTrafficMapIcons()
+      audioPlayer.playTrafficCond()
+      fadeSlideIn($(".traffic-overview"), 500)
+      if (!trafTransform) {
+        // Measure the visible map at its native size before scaling the slides.
+        setTimeout(() => {
+          $("#slides").css("scale", "none")
+          trafficMap.resize()
+          $("#slides").css("scale", "0.72")
+          trafTransform = true
+        }, 1)
+      }
+      fadeSlideOut($(".traffic-overview"), 500, true, duration - 500)
+      setTimeout(deleteTrafficMapIcons, duration)
     },
     trafficReport() {
       $('.titletext').text("Traffic Report")
       $('.headertext').text(weatherData.trafficReport.locationName)
-      var lastrd = false
-      var bump = round*2
-      var indivLength = 0
-      var divs = [".top", ".bottom"]
-      var initSpace = ["  ", ""]
-      var blockColors = {"LOW IMPACT":"#59cb61", "MEDIUM IMPACT":"#dfcd26", "HIGH IMPACT":"#bf2026"}
-      if (weatherData.trafficReport.noReport == false && weatherData.trafficReport.incidents.length > 0) {
-        if (weatherData.trafficReport.incidents.length - bump <= 2) {
-          lastrd = true
-        }
-        if (round == 0) {
-          fadeSlideIn($(".traffic-report"), 500)
-        } else {
-          fadeSlideIn($(".traffic-report"), 250)
-        }
-        if (weatherData.trafficReport.incidents.length - bump == 1) {
-          $(".traffic-report .bottomgroup").fadeOut(0)
-          $(".traffic-report .panel.full").fadeIn(0)
-          indivLength = 1
-        } else {
-          $(".traffic-report .bottomgroup").fadeIn(0)
-          $(".traffic-report .panel.full").fadeOut(0)
-          indivLength = 2
-        }
-        for (var i = 0; i < indivLength; i++) {
-          $(".traffic-report .incident" + divs[i]).text(weatherData.trafficReport.incidents[i+bump].title)
-          $(".traffic-report .intensity" + divs[i]).text(weatherData.trafficReport.incidents[i+bump].impact)
-          $(".traffic-report .intensitycover" + divs[i]).text(weatherData.trafficReport.incidents[i+bump].impact)
-          $(".traffic-report .intensitycover" + divs[i]).css({"color":blockColors[weatherData.trafficReport.incidents[i+bump].impact], "background-color":blockColors[weatherData.trafficReport.incidents[i+bump].impact]})
-          $(".traffic-report .description" + divs[i]).text(initSpace[i] + weatherData.trafficReport.incidents[i+bump].desc)
-        }
-        
+      const incidents = weatherData.trafficReport.incidents
+      const page = incidents.slice(round * 2, round * 2 + 2)
+      const blockColors = {
+        "LOW IMPACT": "#59cb61",
+        "MEDIUM IMPACT": "#dfcd26",
+        "HIGH IMPACT": "#bf2026",
+        "UNRATED": "#bbbbbb"
+      }
+      if (page.length) {
+        const lastrd = incidents.length <= round * 2 + 2
+        // Start the fade synchronously so the badges and titles can be measured.
+        $(".traffic-report").stop(true, true).fadeIn(round === 0 ? 500 : 250)
+        $(".traffic-report .bottomgroup").toggle(page.length === 2)
+        $(".traffic-report .panel.full").toggle(page.length === 1)
+        page.forEach((incident, i) => {
+          const row = i === 0 ? ".top" : ".bottom"
+          const color = blockColors[incident.impact]
+          const title = $(".traffic-report .incident" + row).text(incident.title).css("font-size", "")
+          let size = parseFloat(title.css("font-size"))
+          while (size > 34 && title[0].scrollWidth > title[0].clientWidth) {
+            title.css("font-size", --size + "px")
+          }
+          const badge = $(".traffic-report .intensity" + row).text(incident.impact)
+          $(".traffic-report .intensitycover" + row).text(incident.impact).css({color, backgroundColor: color})
+          const description = $(".traffic-report .description" + row).text(incident.desc)
+          const indent = badge[0].offsetLeft + badge.outerWidth() + 15 - description[0].offsetLeft
+          description.css("text-indent", indent + "px")
+        })
+
         setTimeout(() => {
-          if (lastrd == false) {
+          if (!lastrd) {
             fadeSlideOut($(".traffic-report"), 250, false)
             setTimeout(() => {
               round++
@@ -1287,72 +1261,45 @@ var slidePrograms = {
           } else {
             fadeSlideOut($(".traffic-report"), 500, true)
           }
-        }, slideSettings.order[orderidx].slideLineup[gidx].slides[idx].duration[round]-500);
+        }, slideSettings.order[orderidx].slideLineup[gidx].slides[idx].duration[round] - (lastrd ? 500 : 250));
       } else {
         fadeSlideOut($(".traffic-report"), 0, true, 0)
       }
     },
     trafficFlow() {
+      const { locationName, routes } = weatherData.trafficFlow
+      const durations = slideSettings.order[orderidx].slideLineup[gidx].slides[idx].duration
+      const page = routes.slice(round * 3, round * 3 + 3)
+      if (!page.length) {
+        fadeSlideOut($(".traffic-flow"), 0, true)
+        return
+      }
       $('.titletext').text("Traffic Flow")
-      $('.headertext').text(weatherData.trafficFlow.locationName)
-      var fadeDur = round < (pages-1) ? 250 : 500
-      var divs = [".one", ".two", ".three"]
-      var bump = round*3
-      var pages = Math.ceil(weatherData.trafficFlow.routes.length/3)
-      var blockColors = {"GREEN":"#59cb61", "YELLOW":"#dfcd26", "RED":"#bf2026"}
-      if (weatherData.trafficFlow.noReport == false && weatherData.trafficFlow.routes.length > 0) {
-        if (round == 0) {
-          fadeSlideIn($(".traffic-flow"), 500)
-          audioPlayer.playTrafficFlow()
-        } else {
-          fadeSlideIn($(".traffic-flow"), 250)
-          //$(".traffic-flow .panelContent").fadeIn(250)
-        }
-        $(".traffic-flow .panel.one .fullgroup").fadeOut(0)
-        $(".traffic-flow .panel.two .fullgroup").fadeOut(0)
-        $(".traffic-flow .panel.three .fullgroup").fadeOut(0)
-        for (var i = 0; i < 3; i++) {
-
-          if (weatherData.trafficFlow.routes[i+bump]) {
-            $(".traffic-flow .panel" + divs[i] + " .fullgroup").fadeIn(0)
-            $(".traffic-flow .panel" + divs[i] + " .description").text(weatherData.trafficFlow.routes[i+bump].from + " to " + weatherData.trafficFlow.routes[i+bump].to)
-            $(".traffic-flow .panel" + divs[i] + " .routeicon").css({"background-image": "url(" + weatherData.trafficFlow.routes[i+bump].routeIcon + ")", "background-repeat":"no-repeat", "background-size":"100%"})
-            if (weatherData.trafficFlow.routes[i+bump].color == "NOREPORT") {
-              $(".traffic-flow .panel" + divs[i] + " .flowBlock").fadeOut(0)
-              $(".traffic-flow .panel" + divs[i] + " .noIncidents").fadeOut(0)
-              $(".traffic-flow .panel" + divs[i] + " .mingroup").fadeOut(0)
-            } else {
-              $(".traffic-flow .panel" + divs[i] + " .trafficflow").text(weatherData.trafficFlow.routes[i+bump].speed)
-              $(".traffic-flow .panel" + divs[i] + " .triptime").text(weatherData.trafficFlow.routes[i+bump].travelTime)
-              $(".traffic-flow .panel" + divs[i] + " .trafficflowcover").css({"background-color":blockColors[weatherData.trafficFlow.routes[i+bump].color]})
-              if (weatherData.trafficFlow.routes[i+bump].speed != "CLEAR") {
-                $(".traffic-flow .panel" + divs[i] + " .mingroup").fadeIn(0)
-                $(".traffic-flow .panel" + divs[i] + " .flowBlock").fadeIn(0)
-                $(".traffic-flow .panel" + divs[i] + " .trafficflow").css({"padding-top":"0px","font-size":"92px"})
-                $(".traffic-flow .panel" + divs[i] + " .noIncidents").fadeOut(0)
-              } else {
-                $(".traffic-flow .panel" + divs[i] + " .mingroup").fadeOut(0)
-                $(".traffic-flow .panel" + divs[i] + " .trafficflow").css({"padding-top":"45px","font-size":"50px"})
-                $(".traffic-flow .panel" + divs[i] + " .flowBlock").fadeOut(0)
-                $(".traffic-flow .panel" + divs[i] + " .noIncidents").fadeIn(0)
-              }
-            }
-          }
-        }
-
+      $('.headertext').text(locationName)
+      const colors = { GREEN: "#59cb61", YELLOW: "#dfcd26", RED: "#bf2026" }
+      $(".traffic-flow .panel").each(function(i) {
+        const row = $(this)
+        const route = page[i]
+        row.find(".fullgroup").toggle(!!route)
+        if (!route) return
+        row.find(".description").text((route.from + " to " + route.to).replace(/\b(US|SH|FM) (\d+)/g, "$1\u00a0$2"))
+        row.find(".routeicon").text(route.number)
+          .toggleClass("light-shield", /\/(state|us)HighwaySignLarge\.png$/.test(route.routeIcon))
+          .css("background-image", route.routeIcon ? "url(" + route.routeIcon + ")" : "none")
+        row.find(".trafficflow").text(route.speed)
+        row.find(".triptime").text(route.travelTime)
+        row.find(".trafficflowcover").css("background-color", colors[route.color])
+      })
+      if (round === 0) audioPlayer.playTrafficFlow()
+      fadeSlideIn($(".traffic-flow"), round === 0 ? 500 : 250)
+      const nextPage = round + 1 < durations.length
+      const fade = nextPage ? 250 : 500
+      fadeSlideOut($(".traffic-flow"), fade, !nextPage, durations[round] - fade)
+      if (nextPage) {
         setTimeout(() => {
-          if (round < (pages-1)) {
-            fadeSlideOut($(".traffic-flow"), 250, false)
-            setTimeout(() => {
-              round++
-              currentProgram()
-            }, 250);
-          } else {
-            fadeSlideOut($(".traffic-flow"), 500, true)
-          }
-        }, slideSettings.order[orderidx].slideLineup[gidx].slides[idx].duration[round]-fadeDur);
-      } else {
-        fadeSlideOut($(".traffic-flow"), 0, true, 0)
+          round++
+          currentProgram()
+        }, durations[round])
       }
     },
     //travel
@@ -3160,44 +3107,22 @@ function manageDurations() {
         { duration: 9000, function: "tides" },
       ]
       break;
-    case "traffic":
-      var trafPages = Math.ceil(weatherData.trafficReport.incidents.length/2)
-      if (trafPages == 3){
-        slideSettings.order[orderidx].slideLineup[gidx].slides = [
-          { duration: 4000, function: "trafficIntro" },
-          { duration: [9000], function: "trafficOverview" },
-          { duration: [10000,9000,9000], function: "trafficReport" },
-          { duration: [10000,9000], function: "trafficFlow" },
-        ]
-      } else if (trafPages == 2) {
-        slideSettings.order[orderidx].slideLineup[gidx].slides = [
-          { duration: 4000, function: "trafficIntro" },
-          { duration: [10000,9000], function: "trafficOverview" },
-          { duration: [10000,9000], function: "trafficReport" },
-          { duration: [9000,9000], function: "trafficFlow" },
-        ]
-      } else if (trafPages == 1) {
-        slideSettings.order[orderidx].slideLineup[gidx].slides = [
-          { duration: 4000, function: "trafficIntro" },
-          { duration: [10000,9000], function: "trafficOverview" },
-          { duration: [12000], function: "trafficReport" },
-          { duration: [14000,11000], function: "trafficFlow" },
-        ]
-      } else {
-        if (weatherData.trafficFlow.noReport == true) {
-          slideSettings.order[orderidx].slideLineup[gidx].slides = [
-            { duration: 4000, function: "trafficIntro" },
-            { duration: [28000,28000], function: "trafficOverview" },
-          ]
-        } else {
-          slideSettings.order[orderidx].slideLineup[gidx].slides = [
-            { duration: 4000, function: "trafficIntro" },
-            { duration: [13000,10000], function: "trafficOverview" },
-            { duration: [23000,10000], function: "trafficFlow" },
-          ]
-        }
-      }
-      break;
+    case "traffic": {
+      const reportPages = Math.ceil(weatherData.trafficReport.incidents.length / 2)
+      const flowPages = Math.ceil(weatherData.trafficFlow.routes.length / 3)
+      const reports = [[], [12000], [10000, 9000], [10000, 9000, 9000]][reportPages]
+      const flow = [[], [12000], [10000, 9000]][flowPages]
+      // The uninterrupted overview uses the time left in the minute.
+      const mapTime = 60000 - 4000 - [...reports, ...flow].reduce((sum, ms) => sum + ms, 0)
+      const slides = [
+        { duration: 4000, function: "trafficIntro" },
+        { duration: mapTime, function: "trafficOverview" },
+      ]
+      if (reportPages) slides.push({ duration: reports, function: "trafficReport" })
+      if (flowPages) slides.push({ duration: flow, function: "trafficFlow" })
+      slideSettings.order[orderidx].slideLineup[gidx].slides = slides
+      break
+    }
     default:
       break;
   }

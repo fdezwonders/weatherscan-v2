@@ -171,9 +171,9 @@ function deleteRadarIcons() {
 function alignDataMaps() {
   $(".data-map").css({"scale":systemSettings.dataMaps.zoom, "top":systemSettings.dataMaps.topPos + "%", "left":systemSettings.dataMaps.leftPos + "%"})
 }
-function createTrafficMapIcons(zoom) {
+function createTrafficMapIcons() {
   var toClass = document.getElementsByClassName("traffic-overview")[0]
-  var id = zoom == 0 ? systemSettings.traffic.mapIcons.zoomOut : systemSettings.traffic.mapIcons.zoomIn
+  var id = systemSettings.traffic.mapIcons.zoomOut
   for (var i = 0; i < id.length; i++) {
     if (!id[i].icon) continue;
     var child = document.createElement("div")

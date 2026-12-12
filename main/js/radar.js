@@ -324,12 +324,11 @@ function initializeRadars() {
     trafficMap = new mapboxgl.Map({
       container: 'trafmap',
       style: "mapbox://styles/colster/cmrgo0laa007z01s7bpym4u63",
-      center: [0, 0],
-      zoom: 7.2,
+      center: [systemSettings.traffic.lon, systemSettings.traffic.lat],
+      zoom: systemSettings.traffic.zoomOut,
       trackResize: false,
       interactive: false
     });
-    trafficMap.jumpTo({center: [systemSettings.traffic.lon, systemSettings.traffic.lat]});
     weatherData.trafficMapUnavailable = false
   } catch (error) {
     console.error(error)

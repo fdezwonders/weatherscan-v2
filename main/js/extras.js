@@ -2235,31 +2235,6 @@ let pointsOnMapCircle = function(latitude, longitude, distance, numPoints) {
  return points;
 }
 */
-function incidentType(type) {
-	return type == "construction" ? "Construction, " : "Incident, "
-}
-function parseStreetName(text) {
-	if (text.includes("-")) {
-		var splitText = text.replace("At ", "").replace("Between ", "").replaceAll("northbound ", "NB").replaceAll("southbound ", "SB").replaceAll("westbound ", "WB").replaceAll("eastbound ", "EB").split(" - ")//.split(/ - |\//)
-		return splitText[0]
-	} else {
-		return false
-	}
-}
-function incidentImpact(impact) {
-	switch (impact) {
-		case "low":
-			return "LOW IMPACT";
-		case "minor":
-			return "MEDIUM IMPACT";
-		case "major":
-			return "HIGH IMPACT";
-		case "critical":
-			return "HIGH IMPACT";
-		default:
-			return "LOW IMPACT";
-	}
-}
 function calcBarHeights(currentTemp, maxTemp, minTemp, maxBarHeight, minBarHeight) {
     var height
     var maxHeight = maxBarHeight
@@ -2403,7 +2378,9 @@ function getTickerFcst(iconCode) {
 }
 function createTopArea() {
 	var provimg = document.createElement("img")
-	provimg.src = "images/tvproviders/" + systemSettings.appearanceSettings.providerImage + ".png"
+	const { providerImage, providerName } = systemSettings.appearanceSettings
+	provimg.src = "images/tvproviders/" + (/\.(svg|png)$/i.test(providerImage) ? providerImage : providerImage + ".png")
+	provimg.alt = providerName
 	provimg.className = "provider"
 	document.getElementById('main').appendChild(provimg);
 	for (var i = 0; i < systemSettings.appearanceSettings.adImages.length; i++) {

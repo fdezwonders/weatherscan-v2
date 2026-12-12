@@ -221,8 +221,8 @@ These options are inside `appearanceSettings`:
 
 | Setting | What to change |
 | --- | --- |
-| `providerName` | Replace `"Mist Digital Cable"` with your provider's display name. |
-| `providerImage` | Use a PNG name from [`main/images/tvproviders`](main/images/tvproviders), without `.png`. For example, `"mistdc"`. |
+| `providerName` | Set the provider's display name, such as `"Grande Communications"`. |
+| `providerImage` | Choose a PNG or SVG filename from [`main/images/tvproviders`](main/images/tvproviders). Names without an extension default to PNG. |
 | `providerType` | `"provider"` shows the provider logo, `"ad"` shows sponsor images, and `"both"` alternates them. Configure `adImages` before using ads. |
 | `backgroundImage` | Main frame background: a PNG name from [`main/images/backgrounds`](main/images/backgrounds), without `.png`. The default is `"wxscan_default_bg_new"`. |
 | `iconSet` | Choose `"2005"` or `"2010"` for the weather icon style. |
@@ -245,6 +245,8 @@ For example, change these values **inside `appearanceSettings`**, keeping its ot
   ]
 }
 ```
+
+The Corpus Christi preset uses [Grande Communications artwork](https://commons.wikimedia.org/wiki/File:Grande_Communications_logo.svg) in white beneath the radar, matching the [local broadcast](https://youtu.be/5bbx-l3AOdM). Select `"grande-communications.svg"` for this version or `"grande"` for the blue G logo.
 
 To use your own logo, place a PNG such as `myprovider.png` in `main/images/tvproviders`, then set `providerImage` to `"myprovider"`. Use existing images as a guide for sizing and transparency.
 
@@ -305,7 +307,7 @@ Traffic is optional. It needs **all three** of the following: a HERE API key, `"
 
 The supplied configuration already contains weather-service (`api_key`) and Mapbox (`map_key`) values. The optional HERE key belongs in **`apiKeys.traf_key`**.
 
-Follow HERE's official [Traffic API setup guide](https://docs.here.com/traffic-api/docs/send-request-readme) to create an app and API key. The simulator uses Traffic API v7 for incidents and [Routing API v8](https://docs.here.com/routing/docs/routing-v8-get-started) for route reports; your app needs access to the services you use.
+Follow HERE's [Traffic API setup guide](https://docs.here.com/traffic-api/docs/send-request-readme) to create an app and API key. Enable Traffic API v7 for incidents and [traffic-aware Routing API v8](https://docs.here.com/routing/docs/routing-v8-traffic-in-routing) for travel estimates.
 
 Replace only the `traf_key` value, keeping the existing weather and Mapbox values:
 
@@ -314,6 +316,10 @@ Replace only the `traf_key` value, keeping the existing weather and Mapbox value
 ```
 
 Leaving it as `""` removes the traffic package from the lineup at startup.
+
+**Request limits.** Run the simulator with `npm start`. The server allows one incident request and one routing request every 16 minutes, including failed attempts. That allows up to 2,790 requests **per service** in 31 days of continuous use. All tabs on that server share the results. After a change of city or routes, new data may take up to 16 minutes to appear.
+
+Keep `.cache/here` across restarts. Deleting it resets the timers. The limit applies to one server and cannot account for other installations or other apps using your HERE account. Check your remaining allowances for Traffic and Time-Aware Routing against [HERE pricing](https://www.here.com/get-started/pricing) before enabling the package.
 
 ### 2. Add traffic to your lineup
 
@@ -336,20 +342,29 @@ With `traffic.autoFind` set to `true`, this fork follows the resolved main city,
 }
 ```
 
-**For a separate traffic location, fill in both coordinates.** When `traffic.autoFind` is `true`, its location name and coordinates are replaced with the main city's values at startup.
+**For a separate traffic location, fill in both coordinates.** With `autoFind` enabled, traffic follows the main city. When its name matches `traffic.cityView.locationName`, the simulator uses the configured city center and boundary. The Corpus Christi preset centers the map on the main roads and uses a local copy of the [city's GIS boundary](https://services.arcgis.com/0J4ZNc4NaTguvRy0/arcgis/rest/services/OpenData/FeatureServer/36) from December 12, 2026.
 
-`zoomOut` and `zoomIn` adjust the overview/detail map zoom. Larger values zoom in farther. The map uses Mapbox; incident and route reports use HERE.
+The traffic overview stays at `traffic.zoomOut` for the entire map segment. Higher values zoom in farther. Mapbox supplies the map and colored traffic overlay. HERE supplies incidents and route estimates. The package runs for one minute. With six incidents and three routes, it shows a 4-second intro, 16-second map, 28 seconds of reports and 12 seconds of Traffic Flow. The map gets the extra time when fewer pages are needed.
+
+For Corpus Christi, the simulator requests all incident types across the city bounds and keeps reports with a street name and at least one road point inside the city limits. The three report pages show up to six incidents, ordered by [HERE criticality](https://docs.here.com/traffic-api/docs/incidents-here-traffic-api-v7-concepts) from critical through major, minor and low. Unrated incidents come last.
+
+The screen shows **HIGH IMPACT** for critical and major incidents, **MEDIUM IMPACT** for minor incidents and **LOW IMPACT** for low incidents. Incidents with no recognized severity show **UNRATED**.
+
+Other locations and missing boundary files use `traffic.incidentRadiusMeters`, set to `15000` (15 km) in this configuration. Omitting it defaults to `4000` (4 km).
 
 <details>
 <summary><strong>Configure the route reports</strong></summary>
 
-Each entry in `traffic.routes` describes a drive between two points:
+Traffic Flow shows up to six drives. The simulator sends their endpoints in one routing request and calculates each average speed from HERE's estimated travel time and distance. The Corpus Christi preset covers I-37 and SH 358. Set `traffic.routesLocation` to match the city name when replacing the preset. A mismatch hides these routes and skips the routing request.
+
+Each entry in `traffic.routes` describes a drive between two points.
 
 | Field | Purpose |
 | --- | --- |
 | `from`, `to` | Starting and ending coordinates in `"latitude,longitude"` order. |
 | `fromStreet`, `toStreet` | Labels displayed for those endpoints. |
-| `routeIcon` | Road identifier used for the route's icon. |
+| `routeIcon` | Shield image filename in `images/roadSigns` without the `.png` extension. |
+| `number` | Optional highway number to display on a blank shield. |
 
 For example, edit one of the existing route entries:
 
@@ -363,7 +378,7 @@ For example, edit one of the existing route entries:
 }
 ```
 
-Populate the routes you want reported; empty endpoint coordinates cannot produce a report. `traffic.mapIcons.zoomOut` and `zoomIn` are advanced settings for placing road icons on each map view. Their positions need to match your map.
+Populate the routes you want reported; empty endpoint coordinates cannot produce a report. Use `traffic.mapIcons.zoomOut` to position road icons on the overview. The simulator ignores the saved `zoomIn` settings.
 
 </details>
 

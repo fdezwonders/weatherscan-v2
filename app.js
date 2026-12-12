@@ -1,6 +1,8 @@
 const express = require('express');
 const path = require('path');
 const { createProxyMiddleware } = require('http-proxy-middleware');
+const { createHereClient } = require('./here');
+const getHere = createHereClient(path.join(__dirname, '.cache', 'here'));
 const app = express();
 const port = 3000;
 
@@ -10,6 +12,14 @@ app.listen(port, '0.0.0.0', () => {
     console.log("Weatherscan V2 by Mist Weather Media")
     console.log(`Main serving on http://127.0.0.1:${port}`);
   });
+
+app.post('/api/here/:service', express.json({ limit: '4kb' }), async (req, res) => {
+    try {
+        res.json(await getHere(req.params.service, req.body));
+    } catch {
+        res.status(503).json({ error: 'Traffic data unavailable until next refresh' });
+    }
+});
 
 app.get('/airports', async (req, res) => {
     try {
