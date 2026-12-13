@@ -3263,38 +3263,48 @@ position: absolute;
     line-height: 195px;
 }
 .traffic-flow .trafficflow,
-.traffic-flow .trafficflowcover,
-.traffic-flow .mph {
+.traffic-flow .trafficflowcover {
     position: absolute;
     left: var(--speed-left);
     width: var(--speed-width);
     text-align: center;
     text-shadow: none !important;
-}
-.traffic-flow .trafficflow,
-.traffic-flow .trafficflowcover {
     top: 20px;
     height: 159px;
 }
 .traffic-flow .trafficflow {
-    box-sizing: border-box;
-    padding-top: 12px;
-    font-size: 100px;
-    font-family: 'Frutiger Black';
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding-bottom: 6px;
+    line-height: 1;
     color: #141414;
     background-image: url(images/assets/trafficblockbig.png);
     background-size: 100% 100%;
+}
+/* Keep the gap relative to the letterforms across platform font metrics. */
+@supports (text-box: trim-both cap alphabetic) {
+    .traffic-flow .trafficflow {
+        gap: 15px;
+    }
+    .traffic-flow .speed,
+    .traffic-flow .mph {
+        text-box: trim-both cap alphabetic;
+    }
+}
+.traffic-flow .speed {
+    font-family: 'Frutiger Black', sans-serif;
+    font-size: 100px;
 }
 .traffic-flow .trafficflowcover {
     background-color: #dfcd26;
     mix-blend-mode: multiply;
 }
 .traffic-flow .mph {
-    font-family: 'Interstate';
+    font-family: 'Interstate', sans-serif;
     font-weight: bold;
     font-size: 40px;
-    color: #141414;
-    top: 107px;
 }
 .traffic-flow .triptime {
     position: absolute;
@@ -8037,32 +8047,23 @@ img.raysawareness {
   position: absolute;
   width: 1160px;
   left: 107px;
-  top: 44px;
-  height: 531px;
-  overflow: hidden;
+  top: 55px;
+  height: 570px;
+  font-family: 'Frutiger Bold Cn';
+  font-size: 60.7px;
+  line-height: 1.14;
+  overflow-wrap: anywhere;
 }
-.coastal-forecast .forecast {
-    position: relative;
-    font-family: 'Frutiger Bold Cn';
-    font-size: 60.7px;
-    margin-top:7px;
-    width: 1160px;
-    line-height: 114%;
-    white-space: pre-wrap;
+.coastal-forecast .coastbox > div {
+  font-family: inherit;
 }
-.coastal-forecast .advisory {
-    position: relative;
-    font-family: 'Frutiger Bold Cn';
-    font-size: 60.7px;
-    width: 1160px;
-    line-height: 102%;
-    white-space: pre-wrap;
-    top: 17px;
-    color: #ffd40e;
+.coastal-forecast .advisory,
+.coastal-forecast .period {
+  color: #ffd40e;
 }
-.coastal-forecast .forecast em {
-    font-style: normal;
-    color: #ffd40e;
+.coastal-forecast .advisory:not(:empty) {
+  white-space: pre-line;
+  margin-bottom: 0.9em;
 }
 .tides {
   position: absolute;

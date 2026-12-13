@@ -2428,7 +2428,11 @@ function getBeachData() {
               }
             }
           }
-          weatherData.coastalForecast.times[i].forecast = cline.replaceAll("X~", "<em>").replaceAll("...", "</em><br>")
+          const [period, ...description] = cline.replace("X~", "").split("...")
+          weatherData.coastalForecast.times[i] = {
+            period: period.trim().replace(" NIGHT", " night"),
+            forecast: description.join("...").trim()
+          }
         }
       } catch (error) {
         console.error(error)

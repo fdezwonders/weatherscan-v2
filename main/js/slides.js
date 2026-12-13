@@ -380,6 +380,32 @@ function segmentSet() {
   }
 
 }
+
+function renderCoastalForecast(report, page) {
+  const box = document.querySelector(".coastal-forecast .coastbox")
+  const { period, forecast } = report.times[page]
+  const warnings = page === 0 ? report.warnings.join(" ").split("...") : []
+  box.querySelector(".advisory").textContent = warnings.map(text => text.trim()).filter(Boolean).join("\n")
+  box.querySelector(".period").textContent = period
+  box.querySelector(".forecast").textContent = forecast
+    .replace(/\b(north|south|east|west)(east|west)?\b/gi, (_, first, second) =>
+      (first[0] + (second ? second[0] : "")).toUpperCase())
+    .replace(/\bknots?\b/gi, "kt")
+    .replace(/\b(feet|foot)\b/gi, "ft")
+
+  // Measure the actual wrapped lines, including warnings, before each page.
+  function fit() {
+    if (!box.clientHeight) return
+    box.style.fontSize = ""
+    let size = parseFloat(getComputedStyle(box).fontSize)
+    while (box.scrollHeight > box.clientHeight && size > 1) {
+      box.style.fontSize = --size + "px"
+    }
+  }
+  fit()
+  if (document.fonts.status === "loading") document.fonts.ready.then(fit)
+}
+
 var slidePrograms = {
     /*INTRO*/
     cityIntro() {
@@ -1286,7 +1312,7 @@ var slidePrograms = {
         row.find(".routeicon").text(route.number)
           .toggleClass("light-shield", /\/(state|us)HighwaySignLarge\.png$/.test(route.routeIcon))
           .css("background-image", route.routeIcon ? "url(" + route.routeIcon + ")" : "none")
-        row.find(".trafficflow").text(route.speed)
+        row.find(".speed").text(route.speed)
         row.find(".triptime").text(route.travelTime)
         row.find(".trafficflowcover").css("background-color", colors[route.color])
       })
@@ -2602,32 +2628,17 @@ var slidePrograms = {
       $('.titletext').text("Coastal Waters Forecast")
       $('.headertext').text(weatherData.coastalForecast.locationName)
       if (weatherData.coastalForecast.noReport == false) {
-        if (round == 0) {
-        fadeSlideIn($(".coastal-forecast"), 500)
-      }
-      var alertText = ""
-      if (round == 0) {
-        if (weatherData.coastalForecast.warnings.length > 0) {
-          //alertText = "<calert>"
-          for (var i = 0; i < weatherData.coastalForecast.warnings.length; i++) {
-            alertText = alertText + weatherData.coastalForecast.warnings[i].replaceAll("...", "<br>")
+        if (round === 0) $(".coastal-forecast").fadeIn(500)
+        renderCoastalForecast(weatherData.coastalForecast, round)
+        var rdSubtractor = round < 2 ? 0 : 500
+        setTimeout(() => {
+          if (round < 2) {
+            round++
+            currentProgram()
+          } else {
+            fadeSlideOut($(".coastal-forecast"), 500, true)
           }
-          alertText = alertText + "<br>"
-        }
-      } else {
-        alertText = ""
-      }
-      $(".coastal-forecast .advisory").html(alertText)
-      $(".coastal-forecast .forecast").html(weatherData.coastalForecast.times[round].forecast.replaceAll(" NIGHT", " night"))
-      var rdSubtractor = round < 2 ? 0 : 500
-      setTimeout(() => {
-        if (round < 2) {
-          round++
-          currentProgram()
-        } else {
-          fadeSlideOut($(".coastal-forecast"), 500, true)
-        }
-      }, (slideSettings.order[orderidx].slideLineup[gidx].slides[idx].duration/weatherData.coastalForecast.times.length)-rdSubtractor);
+        }, (slideSettings.order[orderidx].slideLineup[gidx].slides[idx].duration/weatherData.coastalForecast.times.length)-rdSubtractor);
       } else {
         $(".tempunavailable").fadeIn(500)
         setTimeout(() => {
