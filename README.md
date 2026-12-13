@@ -31,7 +31,7 @@ A recreation of The Weather Channel's **Weatherscan**, built with HTML, CSS, and
 
 ### 1. Install Node.js
 
-Download and install an **LTS** version of [Node.js](https://nodejs.org/en/download). Node.js runs the local server; npm, included with Node.js, installs its dependencies.
+Install [Node.js](https://nodejs.org/en/download) **24 LTS** or **26 LTS**. The proxy middleware also supports Node 22 starting at 22.15. Node.js runs the local server and includes npm.
 
 After installation, open a new terminal and check that both commands work:
 
@@ -68,7 +68,7 @@ Run:
 npm ci --omit=dev
 ```
 
-This installs dependencies from the included lockfile. You only need to do this on the first run or after downloading an update with changed dependencies. See the [npm documentation](https://docs.npmjs.com/cli/v11/commands/npm-ci/) for details.
+This installs both server and browser dependencies from the included lockfile. Run it on the first setup and after downloading dependency updates, then restart the server. The server serves Mapbox GL, jQuery, jPlayer, jQuery Marquee and date-fns from the local installation. See the [npm documentation](https://docs.npmjs.com/cli/v11/commands/npm-ci/) for details.
 
 ### 4. Start the simulator
 

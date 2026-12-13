@@ -10,29 +10,19 @@
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
 
     <link rel="stylesheet" href="weatherscan.css" />
-    <script type="text/javascript" src="utilities/mapbox-gl.js"></script>
-    <link rel="stylesheet" href="utilities/mapbox-gl.css"/>
-    <script type="text/javascript" src="utilities/maplibre-gl.js"></script>
-    <link href="utilities/maplibre-gl.css" rel="stylesheet"/>
-    <!--<link href="utilities/maps.css" rel="stylesheet"/>-->
-    <!--<script type="text/javascript" href="utilities/maps-web.min.js"></script>-->
-    <link  type="text/css" href="utilities/maps.css" rel="stylesheet" />
-    <script src="utilities/maps-web.min.js"></script>
-
-    <script type="text/javascript" src="https://js.api.here.com/v3/3.2/mapsjs-core.js"></script>
-<script type="text/javascript" src="https://js.api.here.com/v3/3.2/mapsjs-service.js"></script>
-<script type="text/javascript" src="https://js.api.here.com/v3/3.2/mapsjs-mapevents.js"></script>
-<script type="text/javascript" src="https://js.api.here.com/v3/3.2/mapsjs-clustering.js"></script>
-<script type="text/javascript" src="https://js.api.here.com/v3/3.2/mapsjs-data.js"></script>
-<script type="text/javascript" charset="utf-8" src="https://js.api.here.com/v3/3.2/mapsjs-ui.js"></script>
-<link rel="stylesheet" type="text/css" href="https://js.api.here.com/v3/3.2/mapsjs-ui.css" />
-
+    <script src="vendor/mapbox-gl.js"></script>
+    <link rel="stylesheet" href="vendor/mapbox-gl.css" />
   </head>
   <body>
-    <script type="text/javascript" src="utilities/jquery-3.7.1.min.js"></script>
-    <script type="text/javascript" src="js/jplayer/jquery.jplayer.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/date-fns@4.1.0/cdn.min.js"></script>
-    <script src="utilities/jquery.marquee.min.js" type="text/javascript"></script>
+    <script src="vendor/jquery.min.js"></script>
+    <script>
+      // jPlayer and jquery.marquee still call these helpers removed in jQuery 4.
+      jQuery.isFunction = value => typeof value === "function"
+      jQuery.trim = value => value == null ? "" : String(value).trim()
+    </script>
+    <script src="vendor/jquery.jplayer.min.js"></script>
+    <script src="vendor/date-fns.min.js"></script>
+    <script src="vendor/jquery.marquee.min.js"></script>
 
     <script type="text/javascript" src="js/config.js"></script>
     <script type="text/javascript" src="js/extras.js"></script>
