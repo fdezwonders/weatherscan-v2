@@ -1,4 +1,4 @@
-// HERE's criticality values, in presentation order.
+// Criticality determines the badge and breaks ties between start times.
 const trafficSeverity = ["critical", "major", "minor", "low"]
 const trafficImpacts = ["HIGH IMPACT", "HIGH IMPACT", "MEDIUM IMPACT", "LOW IMPACT"]
 const trafficBoundaries = new Map()
@@ -68,11 +68,17 @@ function selectTrafficIncidents(results, boundary) {
     const type = details.type === "construction" ? "Construction" : details.typeDescription?.value || "Incident"
     const rank = trafficSeverity.indexOf(details.criticality)
     const impact = trafficImpacts[rank] ?? "UNRATED"
-    incidents.push({ title: type + ", " + street, desc, impact, rank: rank < 0 ? trafficSeverity.length : rank })
+    const start = Date.parse(details.startTime)
+    const time = Number.isFinite(start) ? start : Date.parse(details.entryTime)
+    incidents.push({
+      title: type + ", " + street, desc, impact,
+      time: Number.isFinite(time) ? time : -Infinity,
+      rank: rank < 0 ? trafficSeverity.length : rank
+    })
   }
 
-  // Three report pages fit in the one-minute package. Rank before taking the first six.
-  return incidents.sort((a, b) => a.rank - b.rank).slice(0, 6)
+  // Sort the entire city feed before filling the three two-incident pages.
+  return incidents.sort((a, b) => b.time - a.time || a.rank - b.rank).slice(0, 6)
 }
 
 async function getTrafficFlow(traffic, key) {

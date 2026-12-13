@@ -346,7 +346,7 @@ With `traffic.autoFind` set to `true`, this fork follows the resolved main city,
 
 The traffic overview stays at `traffic.zoomOut` for the entire map segment. Higher values zoom in farther. Mapbox supplies the map and colored traffic overlay. HERE supplies incidents and route estimates. The package runs for one minute. With six incidents and three routes, it shows a 4-second intro, 16-second map, 28 seconds of reports and 12 seconds of Traffic Flow. The map gets the extra time when fewer pages are needed.
 
-For Corpus Christi, the simulator requests all incident types across the city bounds and keeps reports with a street name and at least one road point inside the city limits. The three report pages show up to six incidents, ordered by [HERE criticality](https://docs.here.com/traffic-api/docs/incidents-here-traffic-api-v7-concepts) from critical through major, minor and low. Unrated incidents come last.
+For Corpus Christi, the simulator requests all incident types across the city bounds and keeps reports with a street name and at least one road point inside the city limits. The three report pages show the six newest incidents by start time. If the start time is missing or invalid, the simulator uses HERE's entry time. Undated reports come last. [HERE criticality](https://docs.here.com/traffic-api/docs/incidents-here-traffic-api-v7-concepts) breaks ties.
 
 The screen shows **HIGH IMPACT** for critical and major incidents, **MEDIUM IMPACT** for minor incidents and **LOW IMPACT** for low incidents. Incidents with no recognized severity show **UNRATED**.
 

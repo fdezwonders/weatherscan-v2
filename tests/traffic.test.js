@@ -15,7 +15,7 @@ function report(criticality, points = []) {
   }
 }
 
-test('ranks before limiting to three pages, skipping reports without streets', () => {
+test('uses severity to break ties for undated reports and skips reports without streets', () => {
   const context = vm.createContext({})
   vm.runInContext(traffic, context)
   const reports = ['low', 'minor', 'low', 'low', 'low', 'low', 'major', 'critical'].map(level => report(level))
@@ -101,16 +101,36 @@ test('keeps one continuous overview for every incident count, with or without ro
   }
 })
 
-test('a street-specific crash can appear ahead of lower-impact construction', () => {
+test('a new minor crash appears ahead of six older critical closures even when they were re-entered later', () => {
   const context = vm.createContext({})
   vm.runInContext(traffic, context)
-  const crash = report('major')
+  const closures = Array.from({ length: 6 }, () => {
+    const closure = report('critical')
+    Object.assign(closure.incidentDetails, {
+      type: 'roadClosure', startTime: '2026-09-09T12:00:00Z', entryTime: '2026-12-12T18:00:00Z'
+    })
+    return closure
+  })
+  const crash = report('minor')
   Object.assign(crash.incidentDetails, {
+    startTime: '2026-12-12T17:00:00Z',
     type: 'accident', typeDescription: { value: 'Accident' }, description: { value: 'At Oak St - Crash' }
   })
-  const selected = context.selectTrafficIncidents([report('minor'), crash])
+  const selected = context.selectTrafficIncidents([...closures, crash])
+  assert.equal(selected.length, 6)
   assert.equal(selected[0].title, 'Accident, Oak St')
-  assert.equal(selected[0].impact, 'HIGH IMPACT')
+  assert.equal(selected[0].impact, 'MEDIUM IMPACT')
+})
+
+test('falls back to entry time, compares time zones and puts unknown times last', () => {
+  const context = vm.createContext({})
+  vm.runInContext(traffic, context)
+  const reports = ['critical', 'low', 'minor', 'major'].map(level => report(level))
+  reports[1].incidentDetails.startTime = '2026-12-12T12:00:00-06:00'
+  reports[2].incidentDetails.entryTime = '2026-12-12T17:30:00Z'
+  reports[3].incidentDetails.startTime = 'invalid'
+  reports[3].incidentDetails.entryTime = '2026-12-12T18:00:00Z'
+  assert.deepEqual(Array.from(context.selectTrafficIncidents(reports), item => item.rank), [1, 3, 2, 0])
 })
 
 test('the Corpus Christi preset produces three travel estimates from one HERE request', async () => {
